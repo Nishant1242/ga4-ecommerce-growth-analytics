@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The workflow token can only read the repo
+permissions:
+  contents: read
+
+jobs:
+  lint-and-parse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: pip install sqlfluff dbt-bigquery
+
+      # Skips cleanly until the first .sql file exists
+      - name: Lint SQL
+        run: |
+          if [ -n "$(git ls-files '*.sql')" ]; then
+            sqlfluff lint --dialect bigquery .
+          else
+            echo "No SQL files yet, skipping lint."
+          fi
+
+      # No credentials and no BigQuery connection: parse only reads project files.
+      # Skips cleanly until dbt_project.yml exists.
+      - name: dbt parse
+        run: |
+          if [ -f dbt_project.yml ]; then
+            mkdir -p "$RUNNER_TEMP/dbt"
+            cat > "$RUNNER_TEMP/dbt/profiles.yml" <<'EOF'
+          ga4_growth_analytics:
+            target: ci
+            outputs:
+              ci:
+                type: bigquery
+                method: oauth
+                project: ci-placeholder-project
+                dataset: ci_placeholder
+                location: US
+          EOF
+            dbt parse --profiles-dir "$RUNNER_TEMP/dbt"
+          else
+            echo "No dbt project yet, skipping parse."
+          fi
