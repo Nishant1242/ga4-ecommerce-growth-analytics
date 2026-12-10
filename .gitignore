@@ -1,0 +1,42 @@
+# --- dbt build output ---
+target/
+dbt_packages/
+logs/
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Secrets and credentials (never commit) ---
+.env
+.env.*
+!.env.example
+*.json.key
+*-key.json
+service-account*.json
+application_default_credentials.json
+credentials.json
+*.pem
+*.p12
+# dbt profiles can hold project ids and keyfile paths; keep them in ~/.dbt/
+profiles.yml
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# --- Claude Code local settings ---
+.claude/settings.local.json
+
+# --- Tableau local files (publish to Tableau Public instead) ---
+*.twb.bak
+*.hyper
+*.tde

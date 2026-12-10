@@ -1,0 +1,13 @@
+# Let Git normalize line endings for text files
+* text=auto
+
+# SQL, YAML and shell scripts always use LF so Windows and Linux CI agree
+*.sql text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+
+# Never alter binary files (dashboard screenshots)
+*.png binary
+*.jpg binary
+*.jpeg binary
