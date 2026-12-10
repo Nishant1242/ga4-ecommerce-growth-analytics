@@ -18,3 +18,11 @@ One line per design choice: what, and why.
 - CI steps skip cleanly when no SQL or dbt project exists: lets the first run pass so branch protection can be enabled.
 - CI workflow token is `contents: read`: least privilege.
 - Dependabot runs monthly for `github-actions` and `pip`: low PR noise on a solo repo.
+
+## Phase 1: GitHub settings
+
+- Branch protection on `main` requires a PR and a passing `lint-and-parse` check, and blocks force pushes and deletions: enforces the PR-per-phase workflow from CLAUDE.md.
+- Required approvals set to 0: a solo owner cannot approve their own PR, so a higher number would block all merges.
+- Admin enforcement left off: the owner can bypass in an emergency instead of being locked out.
+- "Require branch up to date" left off: keeps squash-merges low-friction on a solo repo.
+- `gh` token stored in the Windows keyring through `gh auth login`: no token or key file in the repo (Hard Rule 5).
