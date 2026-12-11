@@ -1,0 +1,6 @@
+# Direct dependencies, pinned to the versions installed and verified in .venv (Python 3.12).
+# dbt 1.11 line: dbt-core 1.12 pulls in dbt-core-experimental-parser, whose build failed here.
+pre-commit==4.7.0
+sqlfluff==4.6.0
+dbt-core==1.11.17
+dbt-bigquery==1.11.3

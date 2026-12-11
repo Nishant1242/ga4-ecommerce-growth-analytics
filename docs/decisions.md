@@ -26,3 +26,10 @@ One line per design choice: what, and why.
 - Admin enforcement left off: the owner can bypass in an emergency instead of being locked out.
 - "Require branch up to date" left off: keeps squash-merges low-friction on a solo repo.
 - `gh` token stored in the Windows keyring through `gh auth login`: no token or key file in the repo (Hard Rule 5).
+
+## Phase 1: Python tooling
+
+- Python 3.12 for `.venv`: matches the CI runner (3.12), so local and CI behave the same.
+- Direct dependencies pinned in `requirements.txt` (pre-commit 4.7.0, sqlfluff 4.6.0, dbt-core 1.11.17, dbt-bigquery 1.11.3): reproducible installs, and Dependabot can now propose bumps.
+- dbt-core held on the 1.11 line: 1.12 requires `dbt-core-experimental-parser`, whose build failed with `CERTIFICATE_VERIFY_FAILED`; certificate verification was not disabled as a workaround.
+- CI installs from `requirements.txt` instead of unpinned packages: CI and local use identical versions.
