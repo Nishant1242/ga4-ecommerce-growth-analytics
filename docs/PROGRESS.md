@@ -12,7 +12,11 @@ Phase: 1 complete (repo scaffolding, merged in PR #1) | Last checkpoint: 2026-12
 - Branch protection enabled on `main`: PR required, `lint-and-parse` must pass, no force pushes or deletions, 0 required approvals, admin bypass left on.
 - `gh` 2.106.1 installed and logged in (token in the Windows keyring, not in the repo).
 - Local checks run: `git diff --check` (clean) and a manual final-newline and CRLF check (clean).
-- Local checks NOT run: pre-commit, sqlfluff and gitleaks. They are not installed (`python` is only the Microsoft Store stub; pre-commit, sqlfluff, gitleaks, dbt and gcloud are missing).
+- Correction: real Python was installed all along (3.11 and 3.14 under `AppData\Local\Programs\Python`); the bare `python` command only hit the Microsoft Store stub because of PATH. Python 3.12.10 was installed with winget to match CI, and `.venv` was created with `py -3.12 -m venv .venv`.
+- Installed in `.venv` and pinned in `requirements.txt`: pre-commit 4.7.0, sqlfluff 4.6.0, dbt-core 1.11.17, dbt-bigquery 1.11.3. `pip check` reports no broken requirements. dbt-core 1.12 was rejected: it pulls in `dbt-core-experimental-parser`, whose build failed with `CERTIFICATE_VERIFY_FAILED` while downloading from GitHub.
+- `pre-commit run --all-files` (local, second run): trailing whitespace, end-of-file, check-yaml, large files, mixed line endings and gitleaks all Passed; sqlfluff skipped (no SQL files yet). The first run's mixed-line-ending hook rewrote CRLF to LF in the working tree (`core.autocrlf=true`) and reported Failed; it produced no tracked content change.
+- CI now installs from `requirements.txt` so it matches local versions.
+- Still not installed: gcloud CLI and a standalone gitleaks binary (the pre-commit gitleaks hook works without it).
 
 ## Decisions
 
@@ -20,8 +24,9 @@ Phase: 1 complete (repo scaffolding, merged in PR #1) | Last checkpoint: 2026-12
 
 ## Open questions
 
-- Install tools: real Python (3.12 matches CI), then create `.venv`, install pre-commit, sqlfluff, dbt-bigquery; also gitleaks and the gcloud CLI.
-- `requirements.txt` is in the CLAUDE.md repo structure but was not on the scaffolding list. Add a minimal one with pinned versions once Python is installed?
+- Install the gcloud CLI (`Google.CloudSDK` on winget), then `gcloud auth application-default login`. Standalone gitleaks is optional.
+- dbt-core is pinned to the 1.11 line. Revisit 1.12 later if the certificate error on `dbt-core-experimental-parser` is resolved.
+- `pre-commit install` (git hook) has not been run yet; only `pre-commit run --all-files`.
 - Repo location: CLAUDE.md says `C:\dev\ga4-growth-analytics`, but the working copy is under `C:\JOB\Data Projects 2026\`. Confirm it is outside OneDrive.
 - CI placeholder dbt profile name `ga4_growth_analytics` must match `profile:` in `dbt_project.yml` when it is created, and the `dbt parse` step is still untested.
 - Open one GitHub Issue per phase from the phase template (not done yet).
@@ -29,4 +34,4 @@ Phase: 1 complete (repo scaffolding, merged in PR #1) | Last checkpoint: 2026-12
 
 ## Next step (exact)
 
-Merge this docs PR. Then install Python 3.12, the gcloud CLI and gitleaks, create `.venv`, install pre-commit, sqlfluff and dbt-bigquery, add a pinned `requirements.txt`, and run `pre-commit run --all-files`. After that, start phase 2 on branch `feat/staging-models` by inspecting the GA4 schema (`INFORMATION_SCHEMA` and `SELECT ... LIMIT`, dry-run first) and recording findings in `docs/schema_notes.md`.
+Merge the `chore/python-tooling` PR once CI passes. Then install the gcloud CLI and authenticate with `gcloud auth application-default login`. After that, start phase 2 on branch `feat/staging-models` by inspecting the GA4 schema (`INFORMATION_SCHEMA` and `SELECT ... LIMIT`, dry-run first) and recording findings in `docs/schema_notes.md`.

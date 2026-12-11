@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install tools
-        run: pip install sqlfluff dbt-bigquery
+        run: pip install -r requirements.txt
 
       # Skips cleanly until the first .sql file exists
       - name: Lint SQL
