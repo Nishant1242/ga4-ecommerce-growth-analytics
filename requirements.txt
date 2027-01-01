@@ -2,5 +2,5 @@
 # dbt 1.11 line: dbt-core 1.12 pulls in dbt-core-experimental-parser, whose build failed here.
 pre-commit==4.7.0
 sqlfluff==4.6.0
-dbt-core==1.11.17
+dbt-core==1.12.8
 dbt-bigquery==1.11.3
