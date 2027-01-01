@@ -3,4 +3,4 @@
 pre-commit==4.7.0
 sqlfluff==4.6.0
 dbt-core==1.11.17
-dbt-bigquery==1.11.3
+dbt-bigquery==1.12.5
